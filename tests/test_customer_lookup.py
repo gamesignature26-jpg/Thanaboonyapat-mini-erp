@@ -91,3 +91,16 @@ def test_customer_lookup_finds_imported_phone_and_customer_code_without_wildcard
     assert [item["id"] for item in client.get("/api/customers/lookup?q=SHOP_26").json["items"]] == [cid]
     assert client.get("/api/customers/lookup?q=SHOP%").json["items"] == []
     assert client.get("/api/customers/lookup?q=SHOP_2").json["items"][0]["id"] == cid
+
+
+def test_customer_lookup_finds_delivery_address_and_import_source_id(seeded, client, app):
+    from erp.models import Customer, db
+
+    _token, _pid, cid = seeded
+    with app.app_context():
+        customer = db.session.get(Customer, cid)
+        customer.address = "88 Bang Phli Samut Prakan"
+        customer.source_customer_id = "SOURCE-00026"
+        db.session.commit()
+    assert [item["id"] for item in client.get("/api/customers/lookup?q=Bang%20Phli").json["items"]] == [cid]
+    assert [item["id"] for item in client.get("/api/customers/lookup?q=SOURCE-00026").json["items"]] == [cid]
