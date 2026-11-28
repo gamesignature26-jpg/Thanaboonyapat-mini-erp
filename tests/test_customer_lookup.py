@@ -76,3 +76,18 @@ def test_customer_history_uses_a_stable_older_sales_cursor(seeded, client):
     older = client.get(f"/api/customers/{cid}/history?limit=1&before={page['next_before']}").json
     assert older["items"][0]["id"] == first
     assert older["next_before"] is None
+
+
+def test_customer_lookup_finds_imported_phone_and_customer_code_without_wildcards(seeded, client, app):
+    from erp.models import Customer, db
+
+    _token, _pid, cid = seeded
+    with app.app_context():
+        customer = db.session.get(Customer, cid)
+        customer.phone = "0812345678"
+        customer.external_code = "SHOP_26"
+        db.session.commit()
+    assert [item["id"] for item in client.get("/api/customers/lookup?q=081234").json["items"]] == [cid]
+    assert [item["id"] for item in client.get("/api/customers/lookup?q=SHOP_26").json["items"]] == [cid]
+    assert client.get("/api/customers/lookup?q=SHOP%").json["items"] == []
+    assert client.get("/api/customers/lookup?q=SHOP_2").json["items"][0]["id"] == cid
