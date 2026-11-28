@@ -104,3 +104,18 @@ def test_customer_lookup_finds_delivery_address_and_import_source_id(seeded, cli
         db.session.commit()
     assert [item["id"] for item in client.get("/api/customers/lookup?q=Bang%20Phli").json["items"]] == [cid]
     assert [item["id"] for item in client.get("/api/customers/lookup?q=SOURCE-00026").json["items"]] == [cid]
+
+
+def test_customer_lookup_returns_imported_contact_fields(seeded, client, app):
+    from erp.models import Customer, db
+
+    _token, _pid, cid = seeded
+    with app.app_context():
+        customer = db.session.get(Customer, cid)
+        customer.phone = "0812345678"
+        customer.external_code = "C-026"
+        db.session.commit()
+    result = client.get("/api/customers/lookup?q=C-026")
+    assert result.status_code == 200
+    assert result.json["items"][0]["phone"] == "0812345678"
+    assert result.json["items"][0]["external_code"] == "C-026"
