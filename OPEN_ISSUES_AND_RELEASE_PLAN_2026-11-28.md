@@ -34,3 +34,12 @@
 - เพิ่ม regression test ให้ค้นหาลูกค้าด้วยเบอร์โทรและรหัสลูกค้า (เช่นข้อมูล XLSX ที่นำเข้า) โดยคง wildcard escaping แบบ literal
 - เพิ่มเงื่อนไขค้นหาฝั่ง server ใน `erp/customer_lookup.py` โดยไม่แก้ schema/DB
 - สถานะ: โค้ด committed บน branch development; CI ยังไม่มีผลยืนยันและไม่ได้ deploy
+
+## Continuation — customer directory improvement (2026-11-28)
+- `erp/customer_lookup.py`: ค้นหาด้วย name, tax ID, phone, external customer code, address และ source customer ID โดย escape SQL wildcard เป็น literal
+- `erp/customer_lookup.py`: คืน phone และ external_code สำหรับแสดงผลในรายชื่อลูกค้า โดยไม่เปลี่ยนฐานข้อมูล
+- `erp/static/online/app.js`: แสดงโทรศัพท์และรหัสลูกค้า และใช้ข้อมูลเหล่านี้ในการกรองรายชื่อ
+- `tests/test_customer_lookup.py`: เพิ่มกรณี phone/code/address/source_id รวมถึงข้อมูลตอบกลับ
+- `tests/ui_smoke.py`: เพิ่ม mobile browser checks สำหรับค้นหาด้วยเบอร์โทรและแสดงข้อมูลติดต่อ
+- Code HEAD: `0a315b513dc6dfa2fe7b1c46364ef1c1baf54389` ณ ตอนแก้เอกสาร; ยังคงต้องตรวจผล CI ของ commit เอกสารล่าสุด
+- ไม่มี migration, ไม่มี deploy, ไม่ใช้ข้อมูลจริง; สิ่งที่ยังไม่ผ่านหลักฐาน: full CI, ทดสอบ XLSX ไฟล์ลูกค้าจริง, Render, printer จริง
