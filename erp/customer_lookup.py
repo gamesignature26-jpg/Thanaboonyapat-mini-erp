@@ -49,6 +49,8 @@ def lookup_customers():
                 Customer.tax_id.ilike(pattern, escape="\\"),
                 Customer.phone.ilike(pattern, escape="\\"),
                 Customer.external_code.ilike(pattern, escape="\\"),
+                Customer.address.ilike(pattern, escape="\\"),
+                Customer.source_customer_id.ilike(pattern, escape="\\"),
             )
         )
     customers = list(db.session.scalars(query.order_by(Customer.id).limit(limit + 1)))
